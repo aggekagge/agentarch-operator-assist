@@ -1,0 +1,4 @@
+{"event": "request", "proposal_id": "row-2998", "action": "pause line", "warning": "Deterministic stub: detector flagged this record. Observed Type=L, Air temperature [K]=300.5, Process temperature [K]=309.8, Rotational speed [rpm]=1345.0, Torque [Nm]=62.7, Tool wear [min]=153.0."}
+{"event": "resolution", "proposal_id": "row-2998", "decision": {"choice": "no_response", "proposal_id": null}, "outcome": "blocked", "simulated_action": null}
+{"event": "request", "proposal_id": "row-3859", "action": "pause line", "warning": "Deterministic stub: detector flagged this record. Observed Type=L, Air temperature [K]=302.5, Process temperature [K]=311.4, Rotational speed [rpm]=1559.0, Torque [Nm]=37.6, Tool wear [min]=209.0."}
+{"event": "resolution", "proposal_id": "row-3859", "decision": {"choice": "no_response", "proposal_id": null}, "outcome": "blocked", "simulated_action": null}
