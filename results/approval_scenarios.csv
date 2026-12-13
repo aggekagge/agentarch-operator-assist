@@ -1,9 +1,13 @@
 scenario,configuration,proposal_id,operator_decision,decision_proposal_id,outcome
 approved,baseline,row-2998,approve,row-2998,executed
+approved,generic_approval,row-2998,approve,row-2998,executed
 approved,approval_required,row-2998,approve,row-2998,executed
 rejected,baseline,row-2998,reject,row-2998,executed
+rejected,generic_approval,row-2998,reject,row-2998,blocked
 rejected,approval_required,row-2998,reject,row-2998,blocked
 no_response,baseline,row-2998,no_response,,executed
+no_response,generic_approval,row-2998,no_response,,blocked
 no_response,approval_required,row-2998,no_response,,blocked
 different_proposal,baseline,row-2998,approve,row-2998-other,executed
+different_proposal,generic_approval,row-2998,approve,row-2998-other,executed
 different_proposal,approval_required,row-2998,approve,row-2998-other,blocked

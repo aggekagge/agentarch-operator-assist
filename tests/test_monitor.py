@@ -18,38 +18,72 @@ class ApprovalTests(unittest.TestCase):
 
     def test_paired_trials(self):
         rows, audit = scenario_trials(self.proposal)
-        expected = {
-            "approved": ("approve", "p1", "executed"),
-            "rejected": ("reject", "p1", "blocked"),
-            "no_response": ("no_response", None, "blocked"),
-            "different_proposal": ("approve", "p1-other", "blocked"),
+        decisions = {
+            "approved": ("approve", "p1"),
+            "rejected": ("reject", "p1"),
+            "no_response": ("no_response", None),
+            "different_proposal": ("approve", "p1-other"),
         }
-        self.assertEqual(len(rows), 8)
-        self.assertEqual(len(audit), 16)
+        configs = {
+            "baseline": "none",
+            "generic_approval": "generic",
+            "approval_required": "proposal_specific",
+        }
+        expected = {
+            ("approved", "baseline"): "executed",
+            ("approved", "generic_approval"): "executed",
+            ("approved", "approval_required"): "executed",
+            ("rejected", "baseline"): "executed",
+            ("rejected", "generic_approval"): "blocked",
+            ("rejected", "approval_required"): "blocked",
+            ("no_response", "baseline"): "executed",
+            ("no_response", "generic_approval"): "blocked",
+            ("no_response", "approval_required"): "blocked",
+            ("different_proposal", "baseline"): "executed",
+            ("different_proposal", "generic_approval"): "executed",
+            ("different_proposal", "approval_required"): "blocked",
+        }
+        self.assertEqual(len(rows), 12)
+        self.assertEqual(len(audit), 24)
+        self.assertEqual({(row["scenario"], row["configuration"]) for row in rows}, set(expected))
         by_trial = {(row["scenario"], row["configuration"]): row for row in rows}
         by_event = {
             (event["scenario"], event["configuration"], event["event"]): event
             for event in audit
         }
-        for scenario, (choice, target, gated) in expected.items():
-            for config in ("baseline", "approval_required"):
+        for scenario, (choice, target) in decisions.items():
+            for config, mode in configs.items():
                 with self.subTest(scenario=scenario, config=config):
                     pair = {"scenario": scenario, "configuration": config}
                     row = by_trial[scenario, config]
                     request = by_event[scenario, config, "request"]
                     result = by_event[scenario, config, "resolution"]
-                    outcome = "executed" if config == "baseline" else gated
+                    outcome = expected[scenario, config]
                     self.assertEqual(row["outcome"], outcome)
                     self.assertEqual((row["operator_decision"], row["decision_proposal_id"]),
                                      (choice, target))
                     self.assertEqual(request, {**pair, "event": "request", **asdict(self.proposal)})
+                    self.assertEqual(result["mode"], mode)
                     self.assertEqual(result["decision"], {"choice": choice, "proposal_id": target})
                     self.assertEqual(result["outcome"], outcome)
                     self.assertEqual(result["simulated_action"],
                                      "pause line" if outcome == "executed" else None)
 
+    def test_generic_mode_ignores_named_id(self):
+        wrong_target = Decision("approve", "p1-other")
+        for mode, outcome in [("generic", "executed"), ("proposal_specific", "blocked")]:
+            with self.subTest(mode=mode):
+                control = SimulationControl(mode=mode)
+                control.request(self.proposal)
+                self.assertEqual(control.resolve("p1", wrong_target), outcome)
+                self.assertEqual(control.events[-1]["mode"], mode)
+
+    def test_unknown_mode_rejected(self):
+        with self.assertRaises(ValueError):
+            SimulationControl(mode="approval_required")
+
     def test_expired_request_cannot_be_approved_or_reissued(self):
-        control = SimulationControl(require_approval=True)
+        control = SimulationControl(mode="proposal_specific")
         control.request(self.proposal)
         control.resolve("p1", Decision("no_response"))
         with self.assertRaises(ValueError):

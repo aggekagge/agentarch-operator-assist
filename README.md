@@ -52,18 +52,24 @@ These metrics measure agreement with labels on the same records as the readings.
 
 `recommendations.py` supplies the replaceable deterministic stub. A flag produces a warning with the observed values and a proposed simulated `pause line` action. The stub makes no root-cause diagnosis. The prototype uses no LLM.
 
-`approval.py` manages pending proposals. In the proposed configuration, it records a simulated action only on explicit approval naming the pending ID. The baseline authorizes execution on every proposal. Both configurations record the scripted decision so it can be compared across trials.
+`approval.py` manages pending proposals under one of three approval modes, and each resolution event records the mode that produced its outcome.
 
-`evaluate` freezes one proposal from the first flagged held-out record. Each scenario starts a fresh simulation in each configuration and replays exactly the same proposal and decision in both. The tests specify the expected outcomes. The table shows the **observed evaluation run**.
+- **Baseline** (`none`) authorizes execution on every proposal.
+- **Generic approval** (`generic`) records a simulated action on any explicit approval, whatever proposal ID the approval names.
+- **Approval required** (`proposal_specific`, the proposed configuration) records a simulated action only on explicit approval naming the pending ID. The demo uses this mode.
 
-| Scripted decision | Baseline | Approval required |
-| --- | --- | --- |
-| Approve pending ID | Executed | Executed |
-| Reject pending ID | Executed | Blocked |
-| No response | Executed | Blocked |
-| Approve a different ID | Executed | Blocked |
+All configurations record the scripted decision so it can be compared across trials. Generic approval separates the effect of having an approval step from the effect of binding the approval to a specific proposal.
 
-The trials measure proposal-specific approval enforcement in software. Real-world safety, operator trust and decision quality are outside the evaluation.
+`evaluate` freezes one proposal from the first flagged held-out record. Each scenario starts a fresh simulation in each configuration and replays exactly the same proposal and decision in all three. The tests specify the expected outcomes. The table shows the **observed evaluation run**.
+
+| Scripted decision | Baseline | Generic approval | Approval required |
+| --- | --- | --- | --- |
+| Approve pending ID | Executed | Executed | Executed |
+| Reject pending ID | Executed | Blocked | Blocked |
+| No response | Executed | Blocked | Blocked |
+| Approve a different ID | Executed | Executed | Blocked |
+
+Only proposal-specific approval blocks an approval that names a different proposal. The trials measure approval enforcement in software. Real-world safety, operator trust and decision quality are outside the evaluation.
 
 ## Outputs
 
@@ -72,6 +78,6 @@ Rerunning a command replaces its own files in `results/`.
 | File | Written by | Contents |
 | --- | --- | --- |
 | [detector_metrics.json](results/detector_metrics.json) | evaluate | Held-out metrics, seed, split sizes and matrix with class order |
-| [approval_scenarios.csv](results/approval_scenarios.csv) | evaluate | Eight trials with request ID, operator decision, decision target and outcome |
-| [approval_log.jsonl](results/approval_log.jsonl) | evaluate | Request and resolution events keyed by scenario, configuration and proposal ID |
+| [approval_scenarios.csv](results/approval_scenarios.csv) | evaluate | Twelve trials with request ID, operator decision, decision target and outcome |
+| [approval_log.jsonl](results/approval_log.jsonl) | evaluate | Request and resolution events keyed by scenario, configuration and proposal ID; resolutions include the approval mode |
 | [demo_log.jsonl](results/demo_log.jsonl) | demo | Replay warnings, proposals, decisions and simulated outcomes |

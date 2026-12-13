@@ -11,6 +11,11 @@ from recommendations import recommend
 
 
 RESULTS = Path(__file__).resolve().parent / "results"
+CONFIGURATIONS = {
+    "baseline": "none",
+    "generic_approval": "generic",
+    "approval_required": "proposal_specific",
+}
 
 
 def scenario_trials(proposal):
@@ -24,8 +29,8 @@ def scenario_trials(proposal):
     }
     rows, audit = [], []
     for scenario, decision in cases.items():
-        for configuration in ("baseline", "approval_required"):
-            control = SimulationControl(require_approval=configuration == "approval_required")
+        for configuration, mode in CONFIGURATIONS.items():
+            control = SimulationControl(mode=mode)
             control.request(proposal)
             outcome = control.resolve(pid, decision)
             trial = {"scenario": scenario, "configuration": configuration}
@@ -54,7 +59,7 @@ def read_decision(pid):
 
 
 def demo(replay, interactive):
-    control = SimulationControl(require_approval=True)
+    control = SimulationControl(mode="proposal_specific")
     clear = [row for row in replay if not row[2]][:1]
     alerts = [row for row in replay if row[2]][:2]
     print("Recommendation component: deterministic stub. All actions are simulated.")
